@@ -550,10 +550,11 @@ button.primary,
 .button.primary {
   border-radius: 999px;
   box-shadow: 0 4px 0 var(--primary-hover);
+  /* No background transition: theme switches must apply instantly so
+     label contrast is never measured mid-fade. */
   transition:
     transform 0.12s ease,
-    box-shadow 0.12s ease,
-    background 0.16s ease;
+    box-shadow 0.12s ease;
 }
 button.primary:hover:not(:disabled),
 .button.primary:hover {
