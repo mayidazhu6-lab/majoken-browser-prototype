@@ -518,25 +518,6 @@ body {
 /* Game-feel polish: clearer affordances and a more playful, magical surface.
    Presentation only — no layout dimensions or game logic are changed. */
 
-/* Soft starfield over the existing page lighting. */
-body {
-  background-image:
-    radial-gradient(circle at 12% 18%, var(--gold) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 84% 8%, var(--pink) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 68% 42%, var(--gold) 0 1px, transparent 2px),
-    radial-gradient(circle at 28% 72%, var(--pink) 0 1px, transparent 2px),
-    radial-gradient(circle at 92% 78%, var(--gold) 0 1.5px, transparent 2.5px),
-    radial-gradient(ellipse at 10% 0%, var(--lighting), transparent 60%);
-  background-size:
-    340px 340px,
-    420px 420px,
-    300px 300px,
-    380px 380px,
-    460px 460px,
-    auto;
-  background-attachment: fixed;
-}
-
 /* Panels read as game cards: layered frame and a gentle lift. */
 .panel {
   border-radius: 14px;
