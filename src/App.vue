@@ -24,6 +24,8 @@ import {
 } from "./domain/night";
 import { legalStances } from "./domain/combat";
 import TurnStatus from "./components/TurnStatus.vue";
+import ResultFeedbackCard from "./components/ResultFeedbackCard.vue";
+import { buildResultFeedback, type ResultFeedback } from "./ui/resultFeedback";
 import InstituteHealth from "./components/InstituteHealth.vue";
 import EventOverview from "./components/EventOverview.vue";
 import GameIcon from "./components/GameIcon.vue";
@@ -216,6 +218,7 @@ const nightActionIcons: Record<NightKind, string> = {
   brew: "potion",
 };
 const actionResult = ref<string[]>([]);
+const resultFeedback = ref<ResultFeedback>();
 const battleStep = ref("intro");
 const mockResult = ref<Combat>();
 const illusionPlanned = ref(false);
@@ -330,6 +333,7 @@ function loadSave(json?: string, rulesVersion?: string) {
   const previous = store.state;
   store.load(json, rulesVersion);
   if (store.state !== previous) {
+    resultFeedback.value = undefined;
     syncNightDisplay();
     restoreView();
     restorePresentation(json);
@@ -345,6 +349,7 @@ function startGame() {
         ).join("");
   store.start({ ...setup.value, seed });
   if (store.state !== previous) {
+    resultFeedback.value = undefined;
     syncNightDisplay();
     restoreView();
   }
@@ -801,6 +806,14 @@ function act(a: Action, retry = false) {
       hoNoticeDay.value = 4;
     if (s.value.combat?.id !== previous?.combat?.id)
       battleStep.value = s.value.combat?.done ? "end" : "intro";
+    const feedback = buildResultFeedback(
+      previous,
+      s.value,
+      a,
+      itemName,
+      (log) => uiText(logText(log)),
+    );
+    if (feedback) resultFeedback.value = feedback;
     if (
       a.type === "reward" ||
       (a.type === "combatAck" &&
@@ -1474,6 +1487,12 @@ watch(
           未回答の取引を確認（{{ incomingTrades.length }}件）
         </button>
       </div>
+      <ResultFeedbackCard
+        v-if="resultFeedback && !actionResult.length && !briefing"
+        :feedback="resultFeedback"
+        dismissible
+        @dismiss="resultFeedback = undefined"
+      />
       <template v-if="briefing">
         <TaskBriefing
           :graduation="graduation"
@@ -1495,10 +1514,21 @@ watch(
         class="panel focus-screen action-result"
       >
         <h2 tabindex="-1">行動の結果</h2>
-        <p v-for="(line, i) in actionResult" :key="i">{{ uiText(line) }}</p>
-        <p>残りAP：{{ me.ap }} / 2</p>
+        <ResultFeedbackCard v-if="resultFeedback" :feedback="resultFeedback" />
+        <template v-else>
+          <p v-for="(line, i) in actionResult" :key="i">{{ uiText(line) }}</p>
+          <p>残りAP：{{ me.ap }} / 2</p>
+        </template>
         <p v-if="publicAPReason">{{ publicAPReason }}</p>
-        <button class="primary" @click="actionResult = []">確認した</button>
+        <button
+          class="primary"
+          @click="
+            actionResult = [];
+            resultFeedback = undefined;
+          "
+        >
+          確認した
+        </button>
       </section>
       <div
         v-else
