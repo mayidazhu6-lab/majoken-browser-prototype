@@ -514,3 +514,119 @@ body {
     font-size: 12px;
   }
 }
+
+/* Game-feel polish: clearer affordances and a more playful, magical surface.
+   Presentation only — no layout dimensions or game logic are changed. */
+
+/* Panels read as game cards: layered frame and a gentle lift. */
+.panel {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px var(--surface),
+    0 10px 24px var(--shadow);
+}
+
+/* Primary actions feel pressable, like a game button. */
+button.primary,
+.button.primary {
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--primary-hover);
+  /* No background transition: theme switches must apply instantly so
+     label contrast is never measured mid-fade. */
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--primary-hover);
+}
+button.primary:active:not(:disabled),
+.button.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--primary-hover);
+}
+button.primary:disabled {
+  box-shadow: none;
+}
+
+/* All controls get a comfortable tap target and a visible press state. */
+button,
+.button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(1px);
+}
+
+/* The current choice glows so state is obvious at a glance. */
+.chosen {
+  box-shadow:
+    0 0 0 2px var(--pink),
+    0 6px 16px var(--shadow);
+}
+
+/* Phase tracker: the active step stands out as a lit quest marker. */
+.session-bar nav .active {
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 6px 14px var(--shadow);
+  font-weight: 700;
+}
+
+/* Witch cards lift on hover; your own card is framed in gold. */
+.witch-card {
+  border-radius: 12px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.witch-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px var(--shadow);
+}
+.witch-card.you {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+/* Section labels get a small sparkle so headings scan faster. */
+.eyebrow::before {
+  content: "✧ ";
+  color: var(--gold);
+}
+
+/* Title sigil slowly twinkles. */
+@keyframes sigil-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06) rotate(4deg);
+    opacity: 1;
+  }
+}
+.sigil {
+  animation: sigil-twinkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sigil {
+    animation: none;
+  }
+  button.primary,
+  .button.primary,
+  .witch-card {
+    transition: none;
+  }
+  button.primary:hover:not(:disabled),
+  .button.primary:hover,
+  .witch-card:hover {
+    transform: none;
+  }
+}

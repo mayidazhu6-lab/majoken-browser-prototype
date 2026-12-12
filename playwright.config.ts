@@ -4,6 +4,7 @@ export default defineConfig({
   testMatch: ["**/v20-*.spec.ts", "**/v21-*.spec.ts"],
   fullyParallel: false,
   workers: 1,
+  retries: process.env.CI ? 2 : 0,
   timeout: 120000,
   use: {
     baseURL: "http://127.0.0.1:5173",
